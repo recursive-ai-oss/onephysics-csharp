@@ -1,8 +1,9 @@
 name: ci
 
-# Quick check on Linux: builds and runs the fast test projects. The wider checks (Windows and macOS, the
-# solution-wide check script, WebAssembly, the determinism hash matrix with cross-platform comparison, the checked
-# build and packing) run on self-hosted test machines and report as commit statuses (`matrix/*`).
+# Quick check on Linux x64, plus the whole platform check on Linux arm64 (no self-hosted arm64 machine exists). The
+# wider checks (Windows and macOS, the solution-wide check script, WebAssembly, the determinism hash matrix with
+# cross-platform comparison, the checked build and packing) run on self-hosted test machines and report as commit
+# statuses (`matrix/*`).
 on:
   push:
     branches: [main, 'ci-check/**']
@@ -39,3 +40,40 @@ jobs:
           dotnet test --project tests/OnePhysics.Tests -c Release --no-build
           dotnet test --project tests/OnePhysics.Tools.Tests -c Release --no-build
           dotnet test --project tests/OnePhysics.Interchange.Tests -c Release --no-build
+
+  linux-arm64:
+    # Builds and tests, publishes and runs the NativeAOT smoke app, and runs the determinism hash matrix.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Artifacts directory
+        run: echo "ONEPHYSICS_ARTIFACTS=$RUNNER_TEMP/artifacts" >> "$GITHUB_ENV"
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+      - name: Build
+        run: |
+          dotnet build tests/OnePhysics.Tests -c Release
+          dotnet build tests/OnePhysics.Tools.Tests -c Release
+          dotnet build tests/OnePhysics.Interchange.Tests -c Release
+      - name: Test
+        run: |
+          dotnet test --project tests/OnePhysics.Tests -c Release --no-build
+          dotnet test --project tests/OnePhysics.Tools.Tests -c Release --no-build
+          dotnet test --project tests/OnePhysics.Interchange.Tests -c Release --no-build
+      - name: Native AOT toolchain
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends clang zlib1g-dev
+      - name: Publish AOT smoke app (warnings are errors)
+        run: dotnet publish tests/AotSmoke -c Release -r linux-arm64 -o "$RUNNER_TEMP/smoke" -warnaserror
+      - name: Run AOT smoke app
+        run: |
+          "$RUNNER_TEMP/smoke/AotSmoke"
+      # JIT with one and eight threads, software-only vectors on the scenes that do not take hours, and NativeAOT.
+      - name: Hash matrix
+        env:
+          HASHMATRIX_RID: linux-arm64
+          HASHMATRIX_SLOW_FILTER: world
+        run: tools/hash-matrix.sh -o "$RUNNER_TEMP/hm" -p "linux-arm64-" jit threads8 scalar aot
