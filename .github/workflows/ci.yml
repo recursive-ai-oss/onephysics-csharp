@@ -4,6 +4,7 @@ name: ci
 # wider checks (Windows and macOS, the solution-wide check script, WebAssembly, the determinism hash matrix with
 # cross-platform comparison, the checked build and packing) run on self-hosted test machines and report as commit
 # statuses (`matrix/*`).
+# The linux-arm64 jobs run on main, pull requests and manual runs; ci-check/** pushes skip them.
 on:
   push:
     branches: [main, 'ci-check/**']
@@ -44,6 +45,7 @@ jobs:
   linux-arm64:
     # Builds and tests, publishes and runs the NativeAOT smoke app, and runs the determinism hash matrix.
     runs-on: ubuntu-24.04-arm
+    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
