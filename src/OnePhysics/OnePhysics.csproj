@@ -4,7 +4,7 @@
     <AssemblyName>$(PackageBaseName)</AssemblyName>
     <RootNamespace>RecursiveAI.OnePhysics</RootNamespace>
     <PackageId>$(PackageBaseName)</PackageId>
-    <Description>Deterministic 2D and 3D physics for .NET with identical results on every platform: rigid bodies, joints, characters, vehicles, ragdolls, ropes, cloth and soft bodies, fluids, fracture, articulations, and rollback tooling (byte-exact snapshots, world hashes, replays).</Description>
+    <Description>Deterministic 2D and 3D physics for .NET: the same world, bit for bit, on every OS, CPU, vector width, WebAssembly mode and thread count. Rigid bodies, joints, characters, vehicles, ragdolls, ropes, cloth, soft bodies, fluids, fracture and articulations, with rollback tooling: byte-exact snapshots, world hashes and replays.</Description>
     <PackageTags>physics;rigid-body;2d;3d;deterministic;determinism;lockstep;rollback;simulation;collision;soft-body;cloth;fluid;ragdoll;vehicle;nativeaot;trimmable</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageReleaseNotes>See CHANGELOG.md in the repository.</PackageReleaseNotes>

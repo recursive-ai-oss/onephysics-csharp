@@ -4,6 +4,7 @@ Task-oriented pages with examples that are compiled and run by the test suite. F
 
 | Page | Read it to |
 |---|---|
+| [What OnePhysics does](features.md) | see every capability and the related packages in one list |
 | [Install](install.md) | add the package, know the targets |
 | [Quick start](quick-start.md) | step a world, react to a collision, cast a ray, move a character |
 | [The three tiers](tiers.md) | choose between one-liners, definitions and the raw tier |
@@ -28,5 +29,6 @@ Task-oriented pages with examples that are compiled and run by the test suite. F
 | [A follower world for cosmetics](presentation.md) | keep debris, hair, cloth, ropes and particles in a second world that follows the authority, with budgets and a recording |
 | [Input limits](limits.md) | know what is refused |
 | [Coming from Unity](unity-mapping.md) | find the name of the thing you know |
+| [Speed](speed.md) | compare step times with BepuPhysics, Jitter2 and Box2D.NET, including where OnePhysics is slower |
 - [Importing robots, scenes and maps](interchange.md)
 - [Checking a part: deflection, stress and safety factor](statics.md)
