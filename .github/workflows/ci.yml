@@ -112,9 +112,9 @@ jobs:
         run: dotnet test --project tests/OnePhysics.Tests -c Checked --no-build
 
   wasm:
-    # The smoke app and the hash-matrix scenarios on browser WebAssembly under Node, compared with the JIT run on this runner.
+    # The smoke app on browser WebAssembly under Node.
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -128,6 +128,22 @@ jobs:
         run: dotnet workload install wasm-tools
       - name: Smoke app on WebAssembly
         run: tools/smoke-wasm.sh
+
+  wasm-hash:
+    # The hash-matrix scenarios on browser WebAssembly, compared with the JIT run on this runner.
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Artifacts directory
+        run: echo "ONEPHYSICS_ARTIFACTS=$RUNNER_TEMP/artifacts" >> "$GITHUB_ENV"
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+      - name: WebAssembly build tools
+        run: dotnet workload install wasm-tools
       - name: Hash matrix, JIT against browser-wasm
         env:
           HASHMATRIX_RID: linux-x64
@@ -143,7 +159,7 @@ jobs:
 
   compare:
     # Every platform must produce the same hashes on the scenarios they share.
-    needs: [build, wasm]
+    needs: [build, wasm-hash]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
